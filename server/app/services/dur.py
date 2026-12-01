@@ -85,11 +85,21 @@ for _label, _key in FLAG_FILES:
             cur['cls'] = _cls.strip()
 
 
+SEQ_SET = set(SEQ_OF.values())      # 품목기준코드 집합
+
+
 def _seq(med):
-    """등록 약 하나에서 품목기준코드 꺼내기 — 제품코드 우선, 없으면 상품명"""
+    """등록 약 하나에서 품목기준코드 꺼내기.
+
+    OCR 경로는 제품코드를, 약 검색 경로는 품목기준코드를 보낸다.
+    두 체계를 모두 받아야 어느 쪽으로 등록해도 검사에서 빠지지 않는다.
+    """
     code = (med.get('product_code') or '').strip()
-    if code and code in SEQ_OF:
-        return SEQ_OF[code]
+    if code:
+        if code in SEQ_OF:
+            return SEQ_OF[code]         # 제품코드 → 품목기준코드
+        if code in SEQ_SET:
+            return code                 # 이미 품목기준코드
     return SEQ_BY_NAME.get((med.get('name') or '').strip(), '')
 
 

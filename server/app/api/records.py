@@ -12,6 +12,7 @@ from app.models import db
 from app.schemas.record import RecordIn
 from app.services import period
 from app.services.match import match_all, match_names, spec_of
+from app.services.dur import SEQ_OF
 from app.services.ocr import run_ocr
 from app.services.meta import extract_meta
 
@@ -33,6 +34,10 @@ async def analyze(file: UploadFile = File(...), source: str = Form('bag')):
         path.unlink(missing_ok=True)
 
     medicines = match_all(texts)
+    for _m in medicines:
+        # 약 검색 경로는 품목기준코드를 쓴다. 같은 약인지 비교할 수 있도록
+        # OCR 결과에도 품목기준코드를 함께 담아 내려준다.
+        _m['item_seq'] = SEQ_OF.get((_m.get('product_code') or '').strip(), '')
 
     return {
         'image_path': None,
