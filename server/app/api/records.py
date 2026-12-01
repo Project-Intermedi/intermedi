@@ -51,12 +51,19 @@ def _recheck(m):
     이름이므로 이름을 기준으로 삼는다. 코드가 없으면 DUR 검사에서 조용히
     빠지므로, 채울 수 있으면 여기서 채운다.
     """
+    code = (m.product_code or '').strip()
+    if code:
+        # 약 검색에서 고른 약은 이름과 코드가 이미 맞춰져 있다.
+        # 여기서 이름으로 다시 찾으면 용량이 다른 품목으로 덮일 수 있다.
+        return code, m.match_stage, True
+
+    # 코드가 비어 있을 때만 이름으로 찾는다.
+    # 사용자가 이름을 고치면 프론트가 코드를 비우므로 그때 다시 채워진다.
     hit = match_names([m.name]) if m.name else []
     got = hit[0] if hit else None
     if got and got.get('product_code'):
         return got['product_code'], got.get('match_stage') or m.match_stage, True
-    code = (m.product_code or '').strip()
-    return code, m.match_stage, bool(code)
+    return '', m.match_stage, False
 
 
 @router.post('/records', status_code=201)

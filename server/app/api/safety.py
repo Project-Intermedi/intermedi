@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter
 
 from app.models import db
-from app.schemas.safety import SafetyIn, SafetyOut
+from app.schemas.safety import SafetyOut
 from app.services import dur
 
 router = APIRouter(prefix='/safety', tags=['safety'])
@@ -49,9 +49,3 @@ def current(include_ended: bool = False):
     if not include_ended:
         meds = _taking(meds, date.today())
     return dur.check(meds)
-
-
-@router.post('', response_model=SafetyOut)
-def preview(body: SafetyIn):
-    """등록 전 확인 화면용 — 앱이 들고 있는 목록으로 판정"""
-    return dur.check([m.model_dump() for m in body.medicines])
