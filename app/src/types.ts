@@ -9,16 +9,13 @@ export type ScreenName =
   | 'registration-complete'
   | 'integrated-management'
   | 'safety-detail'
-  | 'safety-preview'
   | 'prescription-detail'
   | 'medication-detail'
-  | 'legacy-medication-detail'
   | 'medication-search'
   | 'pill-appearance-search'
   | 'pill-search-results'
   | 'pill-search-detail'
   | 'help'
-  | 'supplement-management'
   | 'prescription-edit';
 
 /** Original File can later be appended to FormData; no upload is performed. */
@@ -38,7 +35,6 @@ export interface NavParams {
   pill?: PillDetail;
   capturedImage?: CapturedImage;
   draft?: AnalysisDraft;
-  medicationName?: string;
   medicine?: MedicineLookup;
   expectedItemSeq?: string;
   invalidMedicineLocation?: boolean;

@@ -11,15 +11,12 @@ import PrescriptionReviewScreen from './screens/PrescriptionReviewScreen';
 import RegistrationCompleteScreen from './screens/RegistrationCompleteScreen';
 import IntegratedManagementScreen from './screens/IntegratedManagementScreen';
 import SafetyDetailScreen from './screens/SafetyDetailScreen';
-import SafetyPreviewScreen from './screens/SafetyPreviewScreen';
 import PrescriptionDetailScreen from './screens/PrescriptionDetailScreen';
 import MedicationDetailScreen from './screens/MedicationDetailScreen';
-import LegacyMedicationDetailScreen from './screens/LegacyMedicationDetailScreen';
 import MedicationSearchScreen from './screens/MedicationSearchScreen';
 import PillAppearanceSearchScreen from './screens/PillAppearanceSearchScreen';
 import { PillResultsRoute, PillDetailRoute } from './features/pill-search/screens/PillSearchRoutes';
 import HelpScreen from './screens/HelpScreen';
-import SupplementManagementScreen from './screens/SupplementManagementScreen';
 import PrescriptionEditScreen from './screens/PrescriptionEditScreen';
 
 function Screen({ entry, dir }: { entry: StackEntry; dir: 'forward' | 'back' }) {
@@ -33,16 +30,13 @@ function Screen({ entry, dir }: { entry: StackEntry; dir: 'forward' | 'back' }) 
       case 'registration-complete':   return <RegistrationCompleteScreen />;
       case 'integrated-management':   return <IntegratedManagementScreen />;
       case 'safety-detail':           return <SafetyDetailScreen />;
-      case 'safety-preview':          return <SafetyPreviewScreen />;
       case 'prescription-detail':     return <PrescriptionDetailScreen />;
       case 'medication-detail':       return <MedicationDetailScreen />;
-      case 'legacy-medication-detail': return <LegacyMedicationDetailScreen />;
       case 'medication-search':       return <MedicationSearchScreen />;
       case 'pill-appearance-search':  return <PillAppearanceSearchScreen />;
       case 'pill-search-results':     return <PillResultsRoute />;
       case 'pill-search-detail':      return <PillDetailRoute />;
       case 'help':                    return <HelpScreen />;
-      case 'supplement-management':   return <SupplementManagementScreen />;
       case 'prescription-edit':       return <PrescriptionEditScreen />;
       default:                        return <HomeScreen />;
     }

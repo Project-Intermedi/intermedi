@@ -35,7 +35,6 @@ export const HelpCircleIcon = Ic(<><circle cx="12" cy="12" r="10"/><path d="M9.0
 export const ClockIcon = Ic(<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>);
 export const CalendarIcon = Ic(<><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>);
 export const BuildingIcon = Ic(<><rect x="2" y="7" width="20" height="15" rx="1"/><path d="M16 22V13H8v9"/><path d="M2 7l10-5 10 5"/></>);
-export const LeafIcon = Ic(<><path d="M2 22l10-10"/><path d="M12.5 6.5c4-4 9.5-5 9.5-5s-1 5.5-5 9.5S3 16 3 16s1.5-5.5 9.5-9.5z"/></>);
 export const PillIcon = Ic(<><path d="M10.5 20.5L3.5 13.5a5 5 0 0 1 7.07-7.07l7 7a5 5 0 0 1-7.07 7.07z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></>);
 export const CheckIcon = Ic(<><polyline points="20 6 9 17 4 12"/></>);
 export const InfoIcon = Ic(<><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></>);

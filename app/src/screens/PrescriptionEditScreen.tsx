@@ -49,14 +49,15 @@ export default function PrescriptionEditScreen() {
     }
   }
 
-  const handlePreview = () => {
+  // 수정 완료: 편집 내용을 초안에 반영하고 인식 결과 확인 화면으로 돌아가 최종 목록을 확인한 뒤 등록한다.
+  const handleDone = () => {
     if (!draft) return;
     if (savedId !== undefined) {
       navigate('prescription-detail', { recordId: savedId });
       return;
     }
     keepEdits();
-    navigate('safety-preview', { draft });
+    goBack();
   };
 
   return (
@@ -240,19 +241,19 @@ export default function PrescriptionEditScreen() {
         <div className="bg-[#47795E]/8 rounded-2xl p-4 flex gap-3">
           <EditIcon size={15} className="text-[#47795E] flex-shrink-0 mt-0.5" />
           <p className="text-[12px] text-[#47795E] leading-snug">
-            실제 처방전과 동일하게 입력해 주세요. 안전성 확인 후 등록을 확정할 수 있어요.
+            실제 처방전과 동일하게 입력해 주세요. 수정을 마치면 인식 결과 확인 화면에서 처방을 등록할 수 있어요.
           </p>
         </div>
         </fieldset>
 
         <button
-          onClick={handlePreview}
+          onClick={handleDone}
           disabled={!draft || (!meds.length && savedId === undefined)}
           className="w-full bg-[#47795E] rounded-2xl py-4 flex items-center justify-center gap-2 shadow-md shadow-[#47795E]/25 active:scale-[0.98] transition-transform disabled:opacity-60"
         >
           <CheckIcon size={18} className="text-white" strokeWidth={3} />
           <span className="text-white text-[16px] font-bold">
-            {savedId !== undefined ? '저장한 처방 보기' : '수정 완료 후 안전성 확인'}
+            {savedId !== undefined ? '저장한 처방 보기' : '수정 완료'}
           </span>
         </button>
       </div>
