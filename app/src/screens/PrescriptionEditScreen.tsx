@@ -5,8 +5,9 @@ import DatePickerModal from '../components/DatePickerModal';
 import UsageSelector from '../components/UsageSelector';
 import { formatRecordDate } from '../api/management';
 import { getSavedPrescriptionId } from '../hooks/usePrescriptionRegistration';
+import { ensureMedicineKeys, hasProductCode } from '../api/draftMedicines';
 import {
-  ArrowLeftIcon, CalendarIcon, CheckIcon, PlusIcon, XIcon, EditIcon,
+  ArrowLeftIcon, CalendarIcon, CheckIcon, PlusIcon, XIcon, EditIcon, InfoIcon,
 } from '../components/Icons';
 
 import type { AnalysisMedicine as Med } from '../api/analyze';
@@ -23,7 +24,10 @@ export default function PrescriptionEditScreen() {
   const [diagnosis,  setDiagnosis]  = useState(draft?.diagnosis ?? '');
   const [showDate,   setShowDate]   = useState(false);
 
-  const [meds, setMeds] = useState<Med[]>(() => draft?.medicines.map(m => ({ ...m })) ?? []);
+  const [meds, setMeds] = useState<Med[]>(() => {
+    if (draft) ensureMedicineKeys(draft);
+    return draft?.medicines.map(m => ({ ...m })) ?? [];
+  });
 
   const updateMed = (idx: number, field: keyof Med, val: string) =>
     setMeds(prev => prev.map((m, i) => {
@@ -32,20 +36,25 @@ export default function PrescriptionEditScreen() {
       return {
         ...m,
         [field]: val,
-        ...(identityChanged ? { matched: null, product_code: null, match_stage: null, distance: null } : {}),
+        ...(identityChanged ? { matched: null, product_code: null, item_seq: null, match_stage: m.match_stage === '직접 입력' ? '직접 입력' : null, distance: null } : {}),
       };
     }));
 
   const removeMed = (idx: number) =>
     setMeds(prev => prev.filter((_, i) => i !== idx));
 
-  const addMed = () =>
-    setMeds(prev => [...prev, { name: '', dose: '', freq: '', days: '', usage: null, matched: null, product_code: null, raw_text: null, match_stage: null, distance: null }]);
+  /** 약 검색 선택 모드로 이동하기 전에 지금까지의 편집 내용을 초안에 저장한다(돌아오면 그대로 복원). */
+  const pickMedicine = (pick: 'add' | 'replace', pickTarget?: string) => {
+    if (!draft || savedId !== undefined) return;
+    keepEdits();
+    navigate('medication-search', { pick, pickTarget, draft });
+  };
 
   function keepEdits() {
     if (draft && savedId === undefined) {
       // Keep the same draft in the navigation stack so Back restores these edits.
-      Object.assign(draft, { medicines: meds, hospital, doctor, date, diagnosis });
+      // 배열은 복사해 둔다: 선택 모드가 초안 목록을 바꿔도 이 화면의 state 배열은 건드리지 않게.
+      Object.assign(draft, { medicines: [...meds], hospital, doctor, date, diagnosis });
     }
   }
 
@@ -146,19 +155,25 @@ export default function PrescriptionEditScreen() {
 
           <div className="space-y-4">
             {meds.map((m, idx) => (
-              <div key={idx} className="rounded-2xl bg-[#F4F7F6] p-4">
+              <div key={m.key ?? idx} className="rounded-2xl bg-[#F4F7F6] p-4">
                 {/* Med header */}
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-6 h-6 rounded-full bg-[#47795E] flex items-center justify-center flex-shrink-0">
                     <span className="text-white text-[11px] font-bold">{idx + 1}</span>
                   </div>
-                  <div className="flex-1">
-                    <input
-                      value={m.name}
-                      onChange={e => updateMed(idx, 'name', e.target.value)}
-                      className="w-full bg-white rounded-xl px-3 py-2 text-[13px] font-bold text-[#222222] outline-none focus:ring-2 focus:ring-[#47795E]/30"
-                      placeholder="약 이름 (예: 아목시실린캡슐 500mg)"
-                    />
+                  <div className="flex-1 min-w-0">
+                    {hasProductCode(m) ? (
+                      // 제품이 확인된 약: 이름·코드가 어긋나지 않도록 이름은 읽기 전용, 교체는 검색으로만
+                      <p className="w-full break-words bg-white rounded-xl px-3 py-2 text-[13px] font-bold text-[#222222]" aria-label="약 이름">{m.name}</p>
+                    ) : (
+                      // 제품 코드가 없는 약(직접 입력·미매칭): 이름만 수정 가능, 코드는 부여하지 않음
+                      <input
+                        value={m.name}
+                        onChange={e => updateMed(idx, 'name', e.target.value)}
+                        className="w-full bg-white rounded-xl px-3 py-2 text-[13px] font-bold text-[#222222] outline-none focus:ring-2 focus:ring-[#47795E]/30"
+                        placeholder="약 이름 (예: 아목시실린캡슐 500mg)"
+                      />
+                    )}
                   </div>
                   <button
                     onClick={() => removeMed(idx)}
@@ -167,6 +182,28 @@ export default function PrescriptionEditScreen() {
                     <XIcon size={13} className="text-[#E07A5F]" />
                   </button>
                 </div>
+
+                {hasProductCode(m) ? (
+                  <button type="button" onClick={() => pickMedicine('replace', m.key)}
+                    className="mb-3 w-full rounded-xl bg-white py-2.5 text-[12px] font-semibold text-[#47795E] active:bg-[#EBF0EE]">
+                    다른 약으로 교체
+                  </button>
+                ) : (
+                  <>
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#FFF3F0] px-2 py-0.5 text-[11px] font-semibold text-[#9C503C]">안전성 확인 불가</span>
+                      {m.match_stage === '직접 입력' && <span className="text-[11px] text-[#6B7280]">직접 입력한 약</span>}
+                    </div>
+                    <div className="mb-3 flex gap-2 rounded-xl border border-[#E07A5F]/20 bg-[#FFF3F0] p-2.5">
+                  <InfoIcon size={14} className="mt-0.5 flex-shrink-0 text-[#E07A5F]" />
+                  <p className="text-[11px] leading-snug text-[#9C503C]">정확한 제품 정보가 확인되지 않아 안전성 검사에서 제외될 수 있어요.</p>
+                </div>
+                    <button type="button" onClick={() => pickMedicine('replace', m.key)}
+                      className="mb-3 w-full rounded-xl bg-white py-2.5 text-[12px] font-semibold text-[#47795E] active:bg-[#EBF0EE]">
+                      검색해서 약 선택하기
+                    </button>
+                  </>
+                )}
 
                 {/* Med fields grid */}
                 <div className="grid grid-cols-2 gap-2">
@@ -227,9 +264,9 @@ export default function PrescriptionEditScreen() {
             ))}
           </div>
 
-          {/* Add medication */}
+          {/* Add medication: 약 검색에서 정확한 제품 선택 */}
           <button
-            onClick={addMed}
+            onClick={() => pickMedicine('add')}
             className="mt-3 w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-dashed border-[#AEBFB7] active:bg-[#F4F7F6] transition-colors"
           >
             <PlusIcon size={16} className="text-[#47795E]" />
