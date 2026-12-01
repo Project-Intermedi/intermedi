@@ -173,7 +173,7 @@ export default function UsageSelector({
           role="presentation"
         >
           <div
-            className="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-white px-5 pt-4 pb-7 scale-in"
+            className="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-white px-5 pt-4 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] scale-in"
             onClick={event => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
