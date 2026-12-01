@@ -1,3 +1,4 @@
+import { apiFetch } from './apiFetch';
 import type { PillDetail, PillSearchParams } from '../features/pill-search/types/pill';
 
 export interface PillOption {
@@ -82,7 +83,7 @@ export function dropPillFilter(params: PillSearchParams, drop: PillFilter): Pill
 
 async function request<T>(endpoint: string, signal: AbortSignal, query?: URLSearchParams): Promise<T> {
   const url = '/api/pills/' + endpoint + (query?.size ? '?' + query : '');
-  const response = await fetch(url, { signal });
+  const response = await apiFetch(url, { signal });
   if (!response.ok) throw new Error(`낱알 정보를 불러오지 못했어요 (HTTP ${response.status}).`);
   return response.json() as Promise<T>;
 }

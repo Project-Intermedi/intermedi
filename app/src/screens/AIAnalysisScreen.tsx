@@ -58,7 +58,7 @@ export default function AIAnalysisScreen() {
           </div>
           <div className="absolute -bottom-3 -right-3 w-10 h-10 rounded-full bg-[#E07A5F] flex items-center justify-center shadow-md">{pending ? <span aria-label="분석 중" role="status" className="w-5 h-5 rounded-full border-2 border-white/35 border-t-white spin-anim motion-reduce:animate-none" /> : <span className="text-white text-[18px]">✦</span>}</div>
         </div>
-        <h2 className="text-[22px] font-black text-[#222222] mb-2">{cached ? '분석이 완료되었어요' : !image ? '사진을 먼저 선택해주세요' : empty ? '인식된 약이 없어요' : error ? '분석을 완료하지 못했어요' : 'AI가 약봉투를 분석하고 있어요'}</h2>
+        <h2 className="text-[22px] font-black text-[#222222] mb-2">{cached ? '분석이 완료되었어요' : !image ? '사진을 먼저 선택해주세요' : empty ? '인식된 약이 없어요' : error ? '분석을 완료하지 못했어요' : 'AI가 사진을 분석하고 있어요'}</h2>
         <p className="text-[14px] text-[#6B7280] leading-relaxed mb-8" role={error ? 'alert' : undefined}>{cached ? '이전에 분석한 결과를 다시 확인할 수 있어요.' : !image ? '촬영 화면에서 사진을 선택해주세요.' : error || (empty ? '약품명이 선명하게 보이는 사진으로 다시 시도해주세요.' : <>텍스트를 인식하고 약품 정보를 확인하고 있어요.<br />잠시만 기다려주세요.</>)}</p>
         {cached && <button onClick={() => navigate('prescription-review', { draft: cached })} className="w-full rounded-2xl bg-[#E07A5F] text-white py-4 font-bold mb-3">분석 결과 보기</button>}
         {(error || empty) && <button onClick={() => { setError(''); setEmpty(false); setAttempt(n => n + 1); }} className="w-full rounded-2xl bg-[#E07A5F] text-white py-4 font-bold mb-3">다시 분석하기</button>}

@@ -1,4 +1,5 @@
-﻿export interface AnalysisMedicine {
+﻿import { apiFetch } from './apiFetch';
+export interface AnalysisMedicine {
   name: string;
   product_code: string | null;
   matched: boolean | null;
@@ -53,10 +54,9 @@ export function parseAnalysis(value: unknown): AnalysisDraft {
 export async function analyze(file: File, signal: AbortSignal): Promise<AnalysisDraft> {
   const body = new FormData();
   body.append('file', file);
-  body.append('source', 'bag');
   let response: Response;
   try {
-    response = await fetch('/api/analyze', { method: 'POST', body, signal });
+    response = await apiFetch('/api/analyze', { method: 'POST', body, signal });
   } catch (error) {
     if (signal.aborted) throw error;
     throw new Error('서버에 연결하지 못했어요. 백엔드 실행 상태를 확인해주세요.');

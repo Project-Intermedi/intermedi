@@ -1,3 +1,4 @@
+import { apiFetch } from './apiFetch';
 import type { AnalysisDraft } from './analyze';
 import { recordsPath, safetyPath } from './management';
 import type { PrescriptionRecord, RecordMedicine, SafetyResult } from './management';
@@ -15,7 +16,7 @@ type ActiveRecordDetail = Pick<PrescriptionRecord, 'hospital' | 'issued_at'> & {
 };
 
 async function loadExistingMedicines(signal: AbortSignal): Promise<PreviewMedicine[]> {
-  const list = await fetch(recordsPath('taking'), { signal });
+  const list = await apiFetch(recordsPath('taking'), { signal });
   if (!list.ok) throw new Error('복용 중인 처방 목록을 불러오지 못했어요.');
   const records: Pick<PrescriptionRecord, 'id'>[] = await list.json();
   if (!Array.isArray(records) || records.some(record => !Number.isSafeInteger(record?.id))) {
@@ -24,7 +25,7 @@ async function loadExistingMedicines(signal: AbortSignal): Promise<PreviewMedici
 
   const ids = [...new Set(records.map(record => record.id))];
   const details = await Promise.all(ids.map(async id => {
-    const response = await fetch(`/api/records/${id}`, { signal });
+    const response = await apiFetch(`/api/records/${id}`, { signal });
     if (!response.ok) throw new Error('복용 중인 처방의 상세 정보를 모두 불러오지 못했어요.');
     const record: ActiveRecordDetail = await response.json();
     if (!Array.isArray(record?.medicines) || record.medicines.some(m =>
@@ -49,7 +50,7 @@ export async function previewPrescription(draft: AnalysisDraft, signal: AbortSig
   const incoming = payload.medicines.map(({ name, product_code }) => ({
     name, product_code, hospital: payload.hospital, issued_at: payload.issued_at,
   }));
-  const response = await fetch(safetyPath, {
+  const response = await apiFetch(safetyPath, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ medicines: [...existing, ...incoming] }),
