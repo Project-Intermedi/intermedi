@@ -142,3 +142,19 @@ def get_record(record_id: int):
     _mark(rec, out_meds)
     rec['medicines'] = out_meds
     return rec
+
+
+@router.delete('/records/{record_id}', status_code=204)
+def delete_record(record_id: int):
+    """처방 하나를 약 목록까지 함께 삭제한다.
+
+    등록을 먼저 하고 안전성 검사를 보여주는 흐름이라, 잘못 등록했을 때
+    되돌릴 수단이 필요하다. 삭제하면 DB를 읽는 안전성 검사에 바로 반영된다.
+    """
+    with db.conn() as c:
+        row = c.execute('SELECT id FROM prescription WHERE id = ?',
+                        (record_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, '처방을 찾을 수 없습니다')
+        c.execute('DELETE FROM medicine WHERE prescription_id = ?', (record_id,))
+        c.execute('DELETE FROM prescription WHERE id = ?', (record_id,))
