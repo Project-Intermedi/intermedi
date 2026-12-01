@@ -1,5 +1,5 @@
 import React from 'react';
-import { HomeIcon, GridIcon, ChatIcon, SearchIcon } from './Icons';
+import { HomeIcon, GridIcon, HelpCircleIcon, SearchIcon } from './Icons';
 import { useNav } from '../context/NavigationContext';
 import type { ScreenName } from '../types';
 
@@ -10,13 +10,13 @@ const tabs: Tab[] = [
   { label: '홈',     screen: 'home',                  Icon: HomeIcon },
   { label: '통합 관리', screen: 'integrated-management', Icon: GridIcon },
   { label: '약 검색',  screen: 'medication-search',      Icon: SearchIcon },
-  { label: '챗봇',    screen: 'chatbot',               Icon: ChatIcon },
+  { label: '도움말',  screen: 'help',                  Icon: HelpCircleIcon },
 ];
 
 export default function BottomNav({ active }: { active: ScreenName }) {
   const { navigate } = useNav();
   return (
-    <div className="flex-shrink-0 border-t border-[#E8EDEB] bg-white pb-safe" style={{ paddingBottom: 'env(safe-area-inset-bottom, 8px)' }}>
+    <nav className="bottom-nav flex-shrink-0 border-t border-[#E8EDEB] bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
       <div className="flex items-center h-[62px]">
         {tabs.map(({ label, screen, Icon }) => {
           const isActive = active === screen;
@@ -41,6 +41,6 @@ export default function BottomNav({ active }: { active: ScreenName }) {
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 }

@@ -2,8 +2,8 @@ import { useNav } from '../context/NavigationContext';
 import StatusBar from '../components/StatusBar';
 import QueryStatus from '../components/QueryStatus';
 import { ArrowLeftIcon, ChevronRightIcon, ShieldCheckIcon, PillIcon, CalendarIcon } from '../components/Icons';
-import { formatRecordDate } from '../api/management';
-import type { PrescriptionRecord } from '../api/management';
+import { formatRecordDate, recordDetailPath } from '../api/management';
+import type { PrescriptionDetail } from '../api/management';
 import { useGet } from '../api/useGet';
 
 function TakingBadge({ taking }: { taking: boolean }) {
@@ -15,7 +15,7 @@ function TakingBadge({ taking }: { taking: boolean }) {
 export default function PrescriptionDetailScreen() {
   const { goBack, navigate, params } = useNav();
   const { recordId } = params;
-  const { result, retry } = useGet<PrescriptionRecord>(recordId === undefined ? null : `/api/records/${recordId}`);
+  const { result, retry } = useGet<PrescriptionDetail>(recordId === undefined ? null : recordDetailPath(recordId));
   const record = result.status === 'success' ? result.data : null;
 
   return (
@@ -76,7 +76,8 @@ export default function PrescriptionDetailScreen() {
           <h2 className="text-[15px] font-bold text-[#222222] mb-4">처방 약 {record.medicines.length}개</h2>
           <div className="space-y-3">
             {record.medicines.map(m => (
-              <div key={m.id} className="flex items-start gap-3 p-4 rounded-2xl bg-[#F4F7F6]">
+              <button type="button" key={m.id} className="flex w-full items-start gap-3 rounded-2xl bg-[#F4F7F6] p-4 text-left"
+                onClick={() => navigate('medication-detail', { medicine: { code: m.product_code || undefined, name: m.name, medicineId: m.id } })}>
                 <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
                   <PillIcon size={24} className="text-[#47795E]" />
                 </div>
@@ -87,7 +88,7 @@ export default function PrescriptionDetailScreen() {
                   </div>
                   {m.spec && <p className="text-[12px] text-[#6B7280] mt-0.5 truncate">{m.spec}</p>}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

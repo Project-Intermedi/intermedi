@@ -88,7 +88,7 @@ export default function SupplementManagementScreen() {
                   )}
                 </div>
                 <button
-                  onClick={() => navigate('medication-detail', { medicationName: s.name })}
+                  onClick={() => navigate('legacy-medication-detail', { medicationName: s.name })}
                   className="w-8 h-8 rounded-xl bg-[#F4F7F6] flex items-center justify-center flex-shrink-0"
                 >
                   <ChevronRightIcon size={16} className="text-[#AEBFB7]" />

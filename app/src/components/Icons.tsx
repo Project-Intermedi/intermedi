@@ -45,3 +45,4 @@ export const XIcon = Ic(<><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="
 export const ZapIcon = Ic(<><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></>);
 export const EyeIcon = Ic(<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>);
 export const RefreshIcon = Ic(<><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></>);
+export const FileTextIcon = Ic(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></>);

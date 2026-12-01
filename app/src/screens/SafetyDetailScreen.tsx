@@ -62,7 +62,7 @@ export default function SafetyDetailScreen() {
           </div>
         )}
 
-        <SafetyResultSections result={r} showTogether={showTogether} />
+        <SafetyResultSections result={r} showTogether={showTogether} collapseAlerts />
 
         {/* CTA */}
         <button

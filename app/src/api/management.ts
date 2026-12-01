@@ -18,6 +18,12 @@ export interface PrescriptionRecord {
   medicines: RecordMedicine[];
 }
 
+export interface PrescriptionDetail extends PrescriptionRecord {
+  medicines: (RecordMedicine & { product_code: string | null })[];
+}
+
+export const recordDetailPath = (id: number) => '/api/records/' + id;
+
 export interface SafetyWho { name: string; spec: string; hospital: string }
 interface SafetyCombo { a: SafetyWho; b: SafetyWho; plain: string }
 interface SafetyDuplicate { effect: string; same_drug: boolean; drugs: SafetyWho[] }
