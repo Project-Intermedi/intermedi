@@ -69,7 +69,7 @@ export default function DatePickerModal({ value, onConfirm, onClose }: Props) {
     >
       {/* Sheet */}
       <div
-        className="bg-white rounded-t-[28px] px-5 pt-5 pb-8 scale-in"
+        className="bg-white rounded-t-[28px] px-5 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] scale-in"
         onClick={e => e.stopPropagation()}
       >
         {/* Handle */}

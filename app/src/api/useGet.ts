@@ -1,3 +1,4 @@
+import { apiFetch } from './apiFetch';
 import { useEffect, useState } from 'react';
 
 type GetResult<T> =
@@ -25,7 +26,7 @@ export function useGet<T>(url: string | null) {
 
     async function load(path: string) {
       try {
-        const res = await fetch(path, { signal: controller.signal });
+        const res = await apiFetch(path, { signal: controller.signal });
         if (!res.ok) {
           finish({ status: 'error', httpStatus: res.status });
           return;

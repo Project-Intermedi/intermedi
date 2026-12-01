@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { apiFetch } from '../api/apiFetch';
+import { useEffect, useRef, useState } from 'react';
 import { useNav } from '../context/NavigationContext';
 import StatusBar from '../components/StatusBar';
 import BottomNav from '../components/BottomNav';
 import { ChevronRightIcon, AlertTriangleIcon, PillIcon } from '../components/Icons';
 import QueryStatus from '../components/QueryStatus';
-import { countTaking, formatRecordDate, recordsPath, safetyPath } from '../api/management';
-import type { PrescriptionRecord, RecordsStatus, SafetyResult } from '../api/management';
+import { countTaking, formatRecordDate, recordDetailPath, recordsPath, safetyPath } from '../api/management';
+import type { PrescriptionDetail, PrescriptionRecord, RecordMedicine, RecordsStatus, SafetyResult } from '../api/management';
 import { useGet } from '../api/useGet';
 
 const TABS: Record<RecordsStatus, string> = { taking: '복용 중', done: '복용 완료', all: '전체' };
@@ -17,6 +18,27 @@ const EMPTY: Record<RecordsStatus, string> = {
 
 export default function IntegratedManagementScreen() {
   const { navigate, params } = useNav();
+  const detailRequest = useRef<AbortController>(null);
+  useEffect(() => () => detailRequest.current?.abort(), []);
+
+  async function openMedicine(recordId: number, medicine: RecordMedicine) {
+    detailRequest.current?.abort();
+    const request = new AbortController();
+    detailRequest.current = request;
+    let code: string | undefined;
+    try {
+      const response = await apiFetch(recordDetailPath(recordId), { signal: request.signal });
+      if (response.ok) {
+        const detail: PrescriptionDetail = await response.json();
+        code = detail.medicines.find(item => item.id === medicine.id)?.product_code || undefined;
+      }
+    } catch {
+      // The list already supplies the name and registered medicine ID.
+    }
+    if (!request.signal.aborted) {
+      navigate('medication-detail', { medicine: { code, name: medicine.name, medicineId: medicine.id } });
+    }
+  }
   const [selectedTab, setTab] = useState<RecordsStatus | null>(params.showAllRecords ? 'all' : null);
   const taking = useGet<PrescriptionRecord[]>(recordsPath('taking'));
   const safety = useGet<SafetyResult>(safetyPath);
@@ -114,7 +136,8 @@ export default function IntegratedManagementScreen() {
             </div>
             <div className="space-y-2">
               {record.medicines.map(m => (
-                <div key={m.id} className="flex items-center gap-3 p-3 rounded-2xl bg-[#F4F7F6]">
+                <button type="button" key={m.id} className="flex w-full items-center gap-3 rounded-2xl bg-[#F4F7F6] p-3 text-left"
+                  onClick={() => void openMedicine(record.id, m)}>
                   <div className="w-8 h-8 rounded-xl bg-[#47795E]/10 flex items-center justify-center flex-shrink-0">
                     <PillIcon size={14} className="text-[#47795E]" />
                   </div>
@@ -122,7 +145,7 @@ export default function IntegratedManagementScreen() {
                     <p className="text-[13px] font-medium text-[#222222]">{m.name}</p>
                     {m.spec && <p className="text-[12px] text-[#6B7280]">{m.spec}</p>}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
             <button

@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { useCamera } from '../hooks/useCamera';
 import type { CapturedImage } from '../types';
 import { useNav } from '../context/NavigationContext';
+import StatusBar from '../components/StatusBar';
 import { ArrowLeftIcon, CameraIcon, FlashIcon, HelpCircleIcon, ImageIcon } from '../components/Icons';
 
 export default function CameraScreen() {
@@ -15,6 +16,12 @@ export default function CameraScreen() {
   const alive = useRef(true);
   const camera = useCamera(!!image);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  /* 미리보기: 헤더와 하단 영역 사이 공간 전체를 쓰는 고정 프레임.
+     실시간 영상과 촬영 사진은 같은 object-fit: cover + 가운데 정렬로 보여 확대 비율과 보이는 범위가 같다.
+     저장·OCR 이미지는 영상 원본 전체 그대로이며, '원본 전체 보기'로 확인할 수 있다. 갤러리 사진은 처음부터 전체를 보여 준다. */
+  const [showWhole, setShowWhole] = useState(false);
+  const wholeView = !!image && (image.source === 'gallery' || showWhole);
   useEffect(() => {
     if (!image) return;
     const next = URL.createObjectURL(image.file);
@@ -56,15 +63,8 @@ export default function CameraScreen() {
   }
   return (
     <div className="h-full flex flex-col bg-black">
-      {/* Dark status bar area */}
-      <div className="flex items-center justify-between px-5 h-11 flex-shrink-0">
-        <span className="text-white text-[15px] font-semibold">9:41</span>
-        <div className="flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full bg-white"/>
-          <div className="w-1.5 h-1.5 rounded-full bg-white"/>
-          <div className="w-1.5 h-1.5 rounded-full bg-white"/>
-        </div>
-      </div>
+      {/* 상단 안전 영역 (가상 상태 표시줄 제거) */}
+      <StatusBar />
 
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3 flex-shrink-0">
@@ -79,65 +79,83 @@ export default function CameraScreen() {
 
       {/* Instruction */}
       <div className="px-6 py-2 flex-shrink-0">
-        <p className="text-white/80 text-[13px] text-center leading-snug">
+        <p className="text-white/80 text-[13px] text-center leading-snug [word-break:keep-all] [text-wrap:balance]">
           처방전 또는 약봉투가 화면 안에 모두 보이도록 맞춰서 촬영해주세요.
         </p>
       </div>
 
-      {/* Camera viewfinder */}
-      <div className="flex-1 min-h-0 relative flex items-center justify-center mx-4">
-        <div className="absolute inset-0 rounded-3xl overflow-hidden bg-gray-900">
-          {image ? <img src={url} alt="사진 미리보기" className="w-full h-full object-contain" /> : <video ref={camera.video} autoPlay playsInline muted onCanPlay={camera.onReady} className="w-full h-full object-contain" />}
+      {/* Camera viewfinder: 가용 영역 전체(가로 전폭). 촬영 전후 같은 프레임·같은 cover 표시 */}
+      <div className="flex-1 min-h-0 relative">
+        <div className="absolute inset-0 overflow-hidden bg-gray-900" data-testid="camera-frame">
+          {image
+            ? <img src={url} alt={wholeView ? '사진 원본 전체' : '촬영한 사진'}
+                className={`block w-full h-full object-center ${wholeView ? 'object-contain' : 'object-cover'}`} />
+            : <video ref={camera.video} autoPlay playsInline muted onCanPlay={camera.onReady}
+                className="block w-full h-full object-cover object-center" />}
+
+          {/* 촬영 사진: 화면에 보이는 범위(촬영 화면과 동일) ↔ OCR에 보낼 원본 전체 */}
+          {image?.source === 'camera' && (
+            <button type="button" onClick={() => setShowWhole(value => !value)} aria-pressed={showWhole}
+              className="absolute right-3 top-3 z-10 rounded-full bg-black/60 px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-sm active:bg-black/75">
+              {showWhole ? '촬영 화면으로 보기' : '원본 전체 보기'}
+            </button>
+          )}
+
+          {/* Document guide corners: 영상 위 오버레이 (영상 크기에 영향 없음) */}
+          <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5/6 h-2/3 pointer-events-none ${image ? 'invisible' : ''}`}
+            data-testid="camera-guide">
+            <div className="absolute top-0 left-0 w-10 h-10">
+              <div className="absolute top-0 left-0 w-full h-1 bg-[#E07A5F] rounded-full" />
+              <div className="absolute top-0 left-0 w-1 h-full bg-[#E07A5F] rounded-full" />
+            </div>
+            <div className="absolute top-0 right-0 w-10 h-10">
+              <div className="absolute top-0 right-0 w-full h-1 bg-[#E07A5F] rounded-full" />
+              <div className="absolute top-0 right-0 w-1 h-full bg-[#E07A5F] rounded-full" />
+            </div>
+            <div className="absolute bottom-0 left-0 w-10 h-10">
+              <div className="absolute bottom-0 left-0 w-full h-1 bg-[#E07A5F] rounded-full" />
+              <div className="absolute bottom-0 left-0 w-1 h-full bg-[#E07A5F] rounded-full" />
+            </div>
+            <div className="absolute bottom-0 right-0 w-10 h-10">
+              <div className="absolute bottom-0 right-0 w-full h-1 bg-[#E07A5F] rounded-full" />
+              <div className="absolute bottom-0 right-0 w-1 h-full bg-[#E07A5F] rounded-full" />
+            </div>
+          </div>
+
+          {/* 처리 중·오류 안내는 프레임 위에 띄워 레이아웃이 움직이지 않게 한다 */}
+          {(busy || error) && (
+            <div className="absolute inset-x-3 bottom-3 flex justify-center pointer-events-none">
+              {error
+                ? <p role="alert" className="rounded-full bg-black/75 px-3 py-1.5 text-center text-xs text-red-300">{error}</p>
+                : <p role="status" className="rounded-full bg-black/75 px-3 py-1.5 text-center text-xs text-white">사진을 준비하고 있어요.</p>}
+            </div>
+          )}
         </div>
         {!image && (!camera.ready || camera.error) && <div role="status" className="absolute z-10 inset-6 rounded-2xl bg-black/80 flex flex-col items-center justify-center gap-3 px-4 text-center text-white text-sm">
           <p>{camera.error || '카메라를 준비하고 있어요. 권한 요청을 확인해주세요.'}</p>
           {camera.error && <><p>갤러리에서 사진을 선택할 수도 있어요.</p><button onClick={camera.retry} className="bg-[#E07A5F] rounded-xl px-4 py-2">다시 시도</button></>}
         </div>}
-
-        {/* Document guide corners */}
-        <div className={`relative w-5/6 h-2/3 pointer-events-none ${image ? "invisible" : ""}`}>
-          {/* Top-left */}
-          <div className="absolute top-0 left-0 w-10 h-10">
-            <div className="absolute top-0 left-0 w-full h-1 bg-[#E07A5F] rounded-full" />
-            <div className="absolute top-0 left-0 w-1 h-full bg-[#E07A5F] rounded-full" />
-          </div>
-          {/* Top-right */}
-          <div className="absolute top-0 right-0 w-10 h-10">
-            <div className="absolute top-0 right-0 w-full h-1 bg-[#E07A5F] rounded-full" />
-            <div className="absolute top-0 right-0 w-1 h-full bg-[#E07A5F] rounded-full" />
-          </div>
-          {/* Bottom-left */}
-          <div className="absolute bottom-0 left-0 w-10 h-10">
-            <div className="absolute bottom-0 left-0 w-full h-1 bg-[#E07A5F] rounded-full" />
-            <div className="absolute bottom-0 left-0 w-1 h-full bg-[#E07A5F] rounded-full" />
-          </div>
-          {/* Bottom-right */}
-          <div className="absolute bottom-0 right-0 w-10 h-10">
-            <div className="absolute bottom-0 right-0 w-full h-1 bg-[#E07A5F] rounded-full" />
-            <div className="absolute bottom-0 right-0 w-1 h-full bg-[#E07A5F] rounded-full" />
-          </div>
-
-
-        </div>
-      </div>
-
-      {/* Tip */}
-      <div className="px-6 py-3 flex-shrink-0">
-        <div className="bg-white/10 rounded-2xl px-4 py-3">
-          <p className="text-white/80 text-[12px] text-center leading-snug">
-            빛 반사 없이 글자가 선명하게 보이도록 촬영해주세요.<br/>
-            처방전과 약봉투 모두 촬영할 수 있어요.
-          </p>
-        </div>
       </div>
 
       <input ref={input} type="file" accept="image/*" onChange={select} className="hidden" aria-label="사진 선택" />
-      {error && <p role="alert" className="px-6 pb-2 text-center text-red-300 text-xs">{error}</p>}
-      {busy && <p role="status" className="text-center text-white text-xs pb-2">사진을 준비하고 있어요.</p>}
-      {image && <div className="px-6 pb-3 flex flex-col gap-2">
-        <p className="text-white/70 text-xs text-center">사진을 확인해주세요.</p>
-        <button disabled={busy} onClick={() => navigate('ai-analysis', { capturedImage: image })} className="rounded-xl bg-[#E07A5F] text-white py-3 font-bold disabled:opacity-40">이 사진 사용</button>
-      </div>}
+
+      {/* 촬영 전: 팁 / 촬영 후: 확인 안내 + 이 사진 사용 — 같은 높이의 칸이라 프레임 크기·위치가 바뀌지 않는다 */}
+      <div className="h-[100px] flex-shrink-0 px-6 pt-3 pb-2 flex flex-col justify-center" data-testid="camera-slot">
+        {image ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-white/75 text-[12px] text-center">사진을 확인해주세요.</p>
+            <button disabled={busy} onClick={() => navigate('ai-analysis', { capturedImage: image })} className="rounded-xl bg-[#E07A5F] text-white py-3 font-bold disabled:opacity-40">이 사진 사용</button>
+          </div>
+        ) : (
+          <div className="bg-white/10 rounded-2xl px-4 py-3">
+            <p className="text-white/80 text-[12px] text-center leading-snug [word-break:keep-all]">
+              빛 반사 없이 글자가 선명하게 보이도록 촬영해주세요.<br/>
+              처방전과 약봉투 모두 촬영할 수 있어요.
+            </p>
+          </div>
+        )}
+      </div>
+
       {/* Bottom controls */}
       <div className="flex-shrink-0 px-6 pb-8">
         <div className="flex items-center justify-between">
@@ -154,7 +172,7 @@ export default function CameraScreen() {
 
           {/* Capture button */}
           <button
-            onClick={() => { if (image) { setImage(null); setUrl(''); setError(''); } else void capture(); }} disabled={busy || (!image && (!camera.ready || !!camera.error))} aria-label={image ? "재촬영" : "사진 촬영"}
+            onClick={() => { if (image) { setImage(null); setUrl(''); setError(''); setShowWhole(false); } else void capture(); }} disabled={busy || (!image && (!camera.ready || !!camera.error))} aria-label={image ? "재촬영" : "사진 촬영"}
             className="relative active:scale-95 transition-transform disabled:opacity-40"
           >
             <div className="w-[76px] h-[76px] rounded-full bg-[#E07A5F] flex items-center justify-center shadow-lg shadow-[#E07A5F]/40">

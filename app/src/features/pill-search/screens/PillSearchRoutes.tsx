@@ -19,7 +19,7 @@ export function PillSearchRoute() {
 }
 export function PillResultsRoute() {
   const { params, navigate, goBack } = useNav();
-  return <Frame><PillSearchResultScreen params={params.pillSearch ?? INITIAL_PILL_SEARCH_PARAMS} onBack={goBack} onEditConditions={goBack} onParamsChange={next => { params.pillSearch = next; }} onSelectPill={pill => navigate('pill-search-detail', { pill, pillSearch: params.pillSearch })} /></Frame>;
+  return <Frame><PillSearchResultScreen params={params.pillSearch ?? INITIAL_PILL_SEARCH_PARAMS} onBack={goBack} onEditConditions={goBack} onParamsChange={next => { params.pillSearch = next; }} onSelectPill={pill => navigate('medication-detail', { medicine: { code: pill.id }, expectedItemSeq: pill.id, pill })} /></Frame>;
 }
 export function PillDetailRoute() {
   const { params, goBack } = useNav();

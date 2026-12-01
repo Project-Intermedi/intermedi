@@ -24,7 +24,7 @@ export default function ImprintSymbolModal({ open, value, onClose, onSelect }: {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#14251D]/45 p-0 sm:items-center sm:p-6" onMouseDown={onClose}>
-      <section role="dialog" aria-modal="true" aria-label="식별 그림 선택" onMouseDown={(event) => event.stopPropagation()} className="max-h-[82vh] w-full max-w-[520px] overflow-hidden rounded-t-[28px] bg-[#F4F7F6] shadow-2xl sm:rounded-[28px]">
+      <section role="dialog" aria-modal="true" aria-label="식별 그림 선택" onMouseDown={(event) => event.stopPropagation()} className="max-h-[82vh] w-full max-w-[520px] overflow-hidden rounded-t-[28px] bg-[#F4F7F6] pb-[env(safe-area-inset-bottom,0px)] shadow-2xl sm:rounded-[28px] sm:pb-0">
         <div className="bg-white px-5 pb-4 pt-5">
           <div className="flex items-center justify-between">
             <div>

@@ -1,3 +1,4 @@
+import type { MedicineLookup } from './api/medicines';
 import type { AnalysisDraft } from './api/analyze';
 import type { PillDetail, PillSearchParams } from './features/pill-search/types/pill';
 export type ScreenName =
@@ -8,15 +9,13 @@ export type ScreenName =
   | 'registration-complete'
   | 'integrated-management'
   | 'safety-detail'
-  | 'safety-preview'
   | 'prescription-detail'
   | 'medication-detail'
   | 'medication-search'
   | 'pill-appearance-search'
   | 'pill-search-results'
   | 'pill-search-detail'
-  | 'chatbot'
-  | 'supplement-management'
+  | 'help'
   | 'prescription-edit';
 
 /** Original File can later be appended to FormData; no upload is performed. */
@@ -36,7 +35,11 @@ export interface NavParams {
   pill?: PillDetail;
   capturedImage?: CapturedImage;
   draft?: AnalysisDraft;
-  medicationName?: string;
+  medicine?: MedicineLookup;
+  expectedItemSeq?: string;
+  invalidMedicineLocation?: boolean;
+  medicationSearchQuery?: string;
+  medicationSearchCategory?: string;
   [key: string]: unknown;
 }
 

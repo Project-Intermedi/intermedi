@@ -13,6 +13,42 @@ html, body, #root {
   overflow: hidden;
 }
 
+/* ---------- 모바일 표시 영역 ----------
+ * 100vh(h-screen)는 모바일에서 주소창이 숨겨진 '최대 높이'라 주소창·시스템 내비게이션 바가 보이면 하단 탭이 가려진다.
+ * 실제 보이는 높이(100dvh)를 쓰고, dvh 미지원 브라우저는 main.tsx가 갱신하는 --app-height(innerHeight)로 대체한다. */
+.app-viewport {
+  height: 100vh;
+  height: var(--app-height, 100vh);
+}
+@supports (height: 100dvh) {
+  .app-viewport { height: 100dvh; }
+}
+
+/* 앱 프레임: PC에서는 기존처럼 430×932 이내 가운데 정렬, 가로 모드 노치 영역 회피 */
+.app-frame {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* 상단 안전 영역(StatusBar 컴포넌트): 노치/상태바 높이, 없으면 12px */
+.safe-top-spacer {
+  height: max(12px, env(safe-area-inset-top, 0px));
+}
+
+/* 하단 안전 영역: 각 화면 루트 하단에 제스처 바 높이만큼 여백(화면 배경색 유지).
+ * 하단 탭이 있는 화면은 BottomNav가 직접 처리하므로 제외 */
+.app-screen > * {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.app-screen > :has(.bottom-nav) {
+  padding-bottom: 0;
+}
+
+/* 키보드가 표시 영역 자체를 줄이는 브라우저: 높이가 좁을 때 입력 중에만 하단 탭을 숨겨 입력창·결과 공간 확보 */
+@media (max-height: 480px) {
+  .app-screen:has(input:focus, textarea:focus) .bottom-nav { display: none; }
+}
+
 body {
   background-color: #E8F0EC;
   overscroll-behavior: none;

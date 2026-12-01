@@ -1,3 +1,4 @@
+import { apiFetch } from './apiFetch';
 import type { AnalysisDraft } from './analyze';
 
 export function normalizePrescriptionDate(value: string): string | null {
@@ -46,7 +47,7 @@ export async function registerPrescription(draft: AnalysisDraft): Promise<number
   const body = buildPrescriptionPayload(draft);
   let response: Response;
   try {
-    response = await fetch('/api/records', {
+    response = await apiFetch('/api/records', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

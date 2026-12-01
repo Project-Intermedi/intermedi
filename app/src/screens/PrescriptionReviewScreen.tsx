@@ -1,14 +1,16 @@
 import { useNav } from '../context/NavigationContext';
 import StatusBar from '../components/StatusBar';
 import { ArrowLeftIcon, EditIcon, PlusIcon, InfoIcon, CheckIcon } from '../components/Icons';
-import { getSavedPrescriptionId } from '../hooks/usePrescriptionRegistration';
+import { getSavedPrescriptionId, usePrescriptionRegistration } from '../hooks/usePrescriptionRegistration';
 
 export default function PrescriptionReviewScreen() {
   const { goBack, navigate, params } = useNav();
   const draft = params.draft;
   const meds = draft?.medicines ?? [];
   const savedId = getSavedPrescriptionId(draft);
-  const editingDisabled = savedId !== undefined;
+  // 등록 중에는 편집으로 넘어가지 않는다(등록 요청과 화면의 약 목록이 어긋나지 않도록).
+  const { save, saving, error: saveError } = usePrescriptionRegistration(draft);
+  const editingDisabled = savedId !== undefined || saving;
   return (
     <div className="h-full flex flex-col bg-[#F4F7F6]">
       <div className="bg-white flex-shrink-0">
@@ -17,7 +19,7 @@ export default function PrescriptionReviewScreen() {
           <button onClick={goBack} className="w-9 h-9 rounded-full bg-[#F4F7F6] flex items-center justify-center">
             <ArrowLeftIcon size={20} className="text-[#222222]" />
           </button>
-          <h1 className="text-[18px] font-bold text-[#222222]">처방전 정보 확인</h1>
+          <h1 className="text-[18px] font-bold text-[#222222]">인식 결과 확인</h1>
         </div>
       </div>
 
@@ -26,7 +28,7 @@ export default function PrescriptionReviewScreen() {
         <div className="bg-[#47795E]/10 rounded-2xl p-4 flex gap-3">
           <InfoIcon size={18} className="text-[#47795E] flex-shrink-0 mt-0.5" />
           <p className="text-[13px] text-[#47795E] leading-snug font-medium">
-            AI가 처방전에서 아래 정보를 인식했어요.<br/>
+            AI가 사진에서 아래 정보를 인식했어요.<br/>
             잘못 인식된 내용이 없는지 확인해주세요.
           </p>
         </div>
@@ -63,7 +65,7 @@ export default function PrescriptionReviewScreen() {
         {/* Medications */}
         <div className="bg-white rounded-3xl p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[15px] font-bold text-[#222222]">인식된 약 {meds.length}개</h2>
+            <h2 className="text-[15px] font-bold text-[#222222]">등록할 약 {meds.length}개</h2>
             <button
               onClick={() => navigate('prescription-edit', { draft })}
               disabled={editingDisabled}
@@ -125,20 +127,26 @@ export default function PrescriptionReviewScreen() {
         <div className="bg-[#FFF3F0] rounded-2xl p-4 flex gap-3 border border-[#E07A5F]/20">
           <InfoIcon size={16} className="text-[#E07A5F] flex-shrink-0 mt-0.5" />
           <p className="text-[12px] text-[#E07A5F] leading-snug">
-            AI가 인식한 결과이므로 실제 처방전과 일치하는지 반드시 확인해주세요.
+            AI가 인식한 결과이므로 원본과 일치하는지 반드시 확인해주세요.
           </p>
         </div>
 
+        {savedId === undefined && (
+          <p className="px-1 text-[12px] leading-snug text-[#6B7280]">
+            등록하면 현재 복용 중인 약과 함께 안전성 검사를 진행해요.
+          </p>
+        )}
+        {saveError && <p role="alert" className="px-1 text-center text-[13px] text-[#9C503C]">{saveError}</p>}
         <button
-          disabled={!meds.length}
+          disabled={!meds.length || saving}
           onClick={() => savedId === undefined
-            ? navigate('safety-preview', { draft })
+            ? void save()
             : navigate('prescription-detail', { recordId: savedId })}
           className="w-full bg-[#E07A5F] rounded-2xl py-4 flex items-center justify-center gap-2 shadow-md shadow-[#E07A5F]/30 active:scale-[0.98] transition-transform disabled:opacity-60"
         >
           <CheckIcon size={18} className="text-white" strokeWidth={3} />
           <span className="text-white text-[16px] font-bold">
-            {savedId !== undefined ? '저장한 처방 보기' : '안전성 확인하기'}
+            {savedId !== undefined ? '저장한 처방 보기' : saving ? '처방 등록 중…' : saveError ? '다시 등록하기' : '처방 등록하기'}
           </span>
         </button>
       </div>

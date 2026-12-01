@@ -35,9 +35,9 @@ export default function SafetyDetailScreen() {
       <div className="flex-1 overflow-y-auto scrollbar-hide px-4 pb-6 space-y-5 pt-4">
         {/* Top summary */}
         {taking.result.status === 'error'
-          ? <QueryStatus message="검사 대상 약 개수를 불러오지 못했어요." retry={taking.retry} />
+          ? <QueryStatus message="복용 중인 약 개수를 불러오지 못했어요." retry={taking.retry} />
           : <p className="px-1 text-[13px] text-[#6B7280]">
-              {medicineCount === undefined ? '검사 대상 약 개수 확인 중' : `검사 대상 약 ${medicineCount}개`}
+              {medicineCount === undefined ? '복용 중인 약 개수 확인 중' : `복용 중인 약 ${medicineCount}개`}
             </p>}
         {!r ? (
           safety.result.status === 'error'
@@ -56,13 +56,13 @@ export default function SafetyDetailScreen() {
         ) : (
           <div className="bg-white rounded-3xl p-5 shadow-sm">
             <p className="text-[#222222] font-bold text-[16px]">
-              {medicineCount === 0 ? '검사할 복용 중인 약이 없어요' : '확인된 주의 항목이 없어요'}
+              {medicineCount === 0 ? '현재 복용 중인 것으로 표시된 약이 없어요.' : '검사 범위 내에서 확인된 주의사항이 없어요.'}
             </p>
-            <p className="text-[#6B7280] text-[13px] leading-snug mt-1">안전성 결과 조회가 완료됐어요.</p>
+            {medicineCount !== 0 && <p className="text-[#6B7280] text-[13px] leading-snug mt-1">알림이 없더라도 모든 약의 안전이 보장되는 것은 아니에요.</p>}
           </div>
         )}
 
-        <SafetyResultSections result={r} showTogether={showTogether} />
+        {(medicineCount !== 0 || hasWarnings) && <SafetyResultSections result={r} showTogether={showTogether} collapseAlerts />}
 
         {/* CTA */}
         <button
