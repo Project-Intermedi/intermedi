@@ -1,7 +1,10 @@
 ﻿import { apiFetch } from './apiFetch';
 export interface AnalysisMedicine {
+  /** 화면 전용 식별 키(교체 대상 식별용). 등록 요청에는 포함하지 않는다. */
+  key?: string;
   name: string;
   product_code: string | null;
+  item_seq: string | null;
   matched: boolean | null;
   raw_text: string | null;
   match_stage: string | null;
@@ -34,8 +37,10 @@ export function parseAnalysis(value: unknown): AnalysisDraft {
     const m = item as Record<string, unknown>;
     const str = (key: string) => typeof m[key] === 'string' ? m[key] as string : null;
     return {
+      key: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
       name: str('name')?.trim() || str('raw_text')?.trim() || '이름 확인 필요',
       product_code: str('product_code'),
+      item_seq: str('item_seq')?.trim() || null,
       matched: typeof m.matched === 'boolean' ? m.matched : null,
       raw_text: str('raw_text'), match_stage: str('match_stage'),
       distance: typeof m.distance === 'number' ? m.distance : null,

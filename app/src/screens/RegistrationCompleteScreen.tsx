@@ -17,7 +17,7 @@ interface RegisteredRecord {
 }
 
 const isUnmatched = (medicine: RegisteredRecord['medicines'][number]) =>
-  !medicine.matched || !medicine.product_code?.trim();
+  !medicine.product_code?.trim();
 
 /**
  * 처방 등록 완료 + 등록 이후 안전성 검사 결과.
@@ -34,7 +34,7 @@ export default function RegistrationCompleteScreen() {
 
   const saved = record.result.status === 'success' ? record.result.data : undefined;
   const result = safety.result.status === 'success' ? safety.result.data : undefined;
-  // 저장된 품목 연결 상태만 확인한다. 실제 검사 대상 목록은 응답에 없다.
+  // 서버에 저장된 제품 코드 기준(코드가 없으면 DUR 검사에서 빠질 수 있음). 실제 검사 대상 목록은 응답에 없다.
   const unmatched = saved?.medicines.filter(isUnmatched) ?? [];
   const hasEnded = saved?.medicines.some(m => m.taking === false);
   const allEnded = hasEnded && saved?.medicines.every(m => m.taking === false);
@@ -100,8 +100,8 @@ export default function RegistrationCompleteScreen() {
             <div className="flex gap-2 rounded-2xl border border-[#E07A5F]/20 bg-[#FFF3F0] p-3.5">
               <InfoIcon size={15} className="mt-0.5 flex-shrink-0 text-[#E07A5F]" />
               <p className="text-[12px] leading-snug text-[#9C503C]">
-                등록할 때 의약품 정보와 연결되지 않은 약이 있어요. {unmatched.map(m => m.name).join(', ')}.
-                이 약은 안전성 검사 결과에 반영되지 않았을 수 있어요.
+                정확한 제품 정보가 확인되지 않은 약이 있어요. {unmatched.map(m => m.name).join(', ')}.
+                이 약은 안전성 검사에서 제외되었을 수 있어요.
               </p>
             </div>
           )}
@@ -164,7 +164,7 @@ export default function RegistrationCompleteScreen() {
                           <PillIcon size={14} className="text-[#47795E]" />
                         </div>
                         <span className="min-w-0 flex-1 break-words text-[13px] font-medium text-[#222222]">{m.name}</span>
-                        {isUnmatched(m) && <span className="flex-shrink-0 rounded-full bg-[#FFF3F0] px-2 py-0.5 text-[10px] font-semibold text-[#9C503C]">연결 안 됨</span>}
+                        {isUnmatched(m) && <span className="flex-shrink-0 rounded-full bg-[#FFF3F0] px-2 py-0.5 text-[10px] font-semibold text-[#9C503C]">안전성 확인 불가</span>}
                       </div>
                     ))}
                   </div>

@@ -2,6 +2,7 @@ import { useNav } from '../context/NavigationContext';
 import StatusBar from '../components/StatusBar';
 import { ArrowLeftIcon, EditIcon, PlusIcon, InfoIcon, CheckIcon } from '../components/Icons';
 import { getSavedPrescriptionId, usePrescriptionRegistration } from '../hooks/usePrescriptionRegistration';
+import { ensureMedicineKeys, hasProductCode } from '../api/draftMedicines';
 
 export default function PrescriptionReviewScreen() {
   const { goBack, navigate, params } = useNav();
@@ -11,6 +12,9 @@ export default function PrescriptionReviewScreen() {
   // 등록 중에는 편집으로 넘어가지 않는다(등록 요청과 화면의 약 목록이 어긋나지 않도록).
   const { save, saving, error: saveError } = usePrescriptionRegistration(draft);
   const editingDisabled = savedId !== undefined || saving;
+  if (draft) ensureMedicineKeys(draft);
+  /** 약 검색 선택 모드: 추가 또는 key 로 지정한 약 교체 */
+  const pickMedicine = (pick: 'add' | 'replace', pickTarget?: string) => navigate('medication-search', { pick, pickTarget, draft });
   return (
     <div className="h-full flex flex-col bg-[#F4F7F6]">
       <div className="bg-white flex-shrink-0">
@@ -78,7 +82,7 @@ export default function PrescriptionReviewScreen() {
           <div className="space-y-3">
             {!meds.length && <p role="status">분석 결과가 없어요. 사진을 선택해 다시 분석해주세요.</p>}
             {meds.map((m, idx) => (
-              <div key={idx} className="rounded-2xl bg-[#F4F7F6] p-4">
+              <div key={m.key ?? idx} className="rounded-2xl bg-[#F4F7F6] p-4">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-full bg-[#47795E] flex items-center justify-center flex-shrink-0">
@@ -94,7 +98,24 @@ export default function PrescriptionReviewScreen() {
                     <EditIcon size={13} className="text-[#6B7280]" />
                   </button>
                 </div>
-                <p className="text-xs text-[#6B7280] mb-3">제품 코드: {m.product_code || '정보 없음'} · {m.matched === true ? '매칭됨' : m.matched === false ? '매칭되지 않음 · 직접 확인 필요' : '매칭 여부 확인 필요'}</p>
+                {hasProductCode(m) ? (
+                  <p className="text-xs text-[#6B7280] mb-3">제품 코드: {m.product_code} · {m.match_stage === '검색 선택' ? '검색에서 선택' : '매칭됨'}</p>
+                ) : (
+                  <>
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#FFF3F0] px-2 py-0.5 text-[11px] font-semibold text-[#9C503C]">안전성 확인 불가</span>
+                      {m.match_stage === '직접 입력' && <span className="text-[11px] text-[#6B7280]">직접 입력한 약</span>}
+                    </div>
+                    <div className="mb-3 flex gap-2 rounded-xl border border-[#E07A5F]/20 bg-[#FFF3F0] p-2.5">
+                  <InfoIcon size={14} className="mt-0.5 flex-shrink-0 text-[#E07A5F]" />
+                  <p className="text-[11px] leading-snug text-[#9C503C]">정확한 제품 정보가 확인되지 않아 안전성 검사에서 제외될 수 있어요.</p>
+                </div>
+                    <button onClick={() => pickMedicine('replace', m.key)} disabled={editingDisabled}
+                      className="mb-3 w-full rounded-xl bg-white py-2.5 text-[12px] font-semibold text-[#47795E] disabled:opacity-50">
+                      검색해서 약 선택하기
+                    </button>
+                  </>
+                )}
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { label: '1회 투여량', value: m.dose },
@@ -112,14 +133,14 @@ export default function PrescriptionReviewScreen() {
             ))}
           </div>
 
-          {/* Add medication */}
+          {/* Add medication: 약 검색에서 정확한 제품 선택 */}
           <button
-            onClick={() => navigate('prescription-edit', { draft })}
+            onClick={() => pickMedicine('add')}
             disabled={editingDisabled}
-            className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-[#AEBFB7]"
+            className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-[#47795E]/50 bg-[#47795E]/5 text-[#47795E] disabled:opacity-50"
           >
-            <PlusIcon size={16} className="text-[#AEBFB7]" />
-            <span className="text-[13px] text-[#AEBFB7] font-medium">+ 약 추가</span>
+            <PlusIcon size={16} />
+            <span className="text-[13px] font-semibold">약 추가</span>
           </button>
         </div>
 

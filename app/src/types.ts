@@ -40,6 +40,9 @@ export interface NavParams {
   invalidMedicineLocation?: boolean;
   medicationSearchQuery?: string;
   medicationSearchCategory?: string;
+  /** 약 검색 선택 모드: 처방 초안(draft)에 약을 추가하거나 key 로 지정한 약을 교체 */
+  pick?: 'add' | 'replace';
+  pickTarget?: string;
   [key: string]: unknown;
 }
 
